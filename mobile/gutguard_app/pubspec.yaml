@@ -1,0 +1,43 @@
+name: gutguard_app
+description: "GutGuard — A Smart Mobile Application for Ulcer Management Among Students"
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+  flutter: ">=3.10.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State Management (Official Google-recommended)
+  provider: ^6.1.1
+
+  # Network & REST API Communication
+  http: ^1.2.0
+
+  # Hardware-backed Secure Token Storage (Android Keystore)
+  flutter_secure_storage: ^9.0.0
+
+  # On-Device Scheduled Local Notifications
+  flutter_local_notifications: ^17.0.0
+
+  # Pure Dart Data Visualizations & Charts
+  fl_chart: ^0.66.0
+
+  # Date, Time & Number Formatting
+  intl: ^0.19.0
+
+  # Key-Value Preferences for UI flags
+  shared_preferences: ^2.2.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
