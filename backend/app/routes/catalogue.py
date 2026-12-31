@@ -7,6 +7,7 @@ Endpoints:
 - POST /api/catalogue/custom     : Submit a custom student food item (JWT required)
 - GET  /api/catalogue/custom     : List custom foods submitted by authenticated student (JWT required)
 """
+from difflib import SequenceMatcher
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from sqlalchemy import or_
@@ -15,6 +16,20 @@ from ..extensions import db
 from ..models import FoodCategory, FoodCatalogue, FoodAlias, CustomFood, User
 
 catalogue_bp = Blueprint("catalogue", __name__, url_prefix="/api/catalogue")
+
+FUZZY_MIN_LENGTH = 3
+FUZZY_CUTOFF = 0.72
+
+
+def _fuzzy_score(query: str, candidate: str) -> float:
+    """Return best similarity ratio between query and candidate (full string or word)."""
+    best = SequenceMatcher(None, query, candidate).ratio()
+    for token in candidate.split():
+        if len(token) >= FUZZY_MIN_LENGTH:
+            score = SequenceMatcher(None, query, token).ratio()
+            if score > best:
+                best = score
+    return best
 
 
 @catalogue_bp.route("/search", methods=["GET"])
@@ -72,6 +87,26 @@ def search_foods():
             combined_results.append(f)
             if len(combined_results) >= limit:
                 break
+
+    # 3. Typo-tolerant fuzzy fallback (when direct/alias results are empty)
+    if not combined_results and len(query_str) >= FUZZY_MIN_LENGTH:
+        cand_query = FoodCatalogue.query.filter_by(status="active")
+        if category_id:
+            cand_query = cand_query.filter_by(category_id=category_id)
+        scored = []
+        for food in cand_query.all():
+            best = _fuzzy_score(query_str, food.name_normalized)
+            for alias in food.aliases:
+                score = _fuzzy_score(query_str, alias.alias_normalized)
+                if score > best:
+                    best = score
+            if best >= FUZZY_CUTOFF:
+                scored.append((best, food))
+        scored.sort(key=lambda pair: (-pair[0], pair[1].name))
+        for _, food in scored[:limit]:
+            if food.id not in seen_ids:
+                seen_ids.add(food.id)
+                combined_results.append(food)
 
     return jsonify({
         "query": query_str,
