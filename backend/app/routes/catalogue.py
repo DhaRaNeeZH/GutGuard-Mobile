@@ -10,7 +10,6 @@ Endpoints:
 from difflib import SequenceMatcher
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
-from sqlalchemy import or_
 
 from ..extensions import db
 from ..models import FoodCategory, FoodCatalogue, FoodAlias, CustomFood, User
