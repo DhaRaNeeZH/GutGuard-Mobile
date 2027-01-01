@@ -1,5 +1,7 @@
 # GutGuard Mobile
 
+[![CI](https://github.com/DhaRaNeeZH/GutGuard-Mobile/actions/workflows/ci.yml/badge.svg)](https://github.com/DhaRaNeeZH/GutGuard-Mobile/actions/workflows/ci.yml)
+
 **"A Smart Mobile Application for Ulcer Awareness Through Habit Monitoring Among College Students"**
 
 GutGuard Mobile is a Flutter Android application backed by a Python Flask REST API. It helps college students record meals, water intake, stress levels and digestive symptoms, receive daily on-device meal reminders, and review transparent, non-causal weekly habit summaries.
@@ -11,7 +13,7 @@ GutGuard Mobile is a Flutter Android application backed by a Python Flask REST A
 ## Features
 
 - **Authentication & Security:** Registration, login, profile, and server-side logout invalidation (`token_version` inside JWT claims), salted password hashing (Werkzeug), ownership isolation on every personal record, and token storage via Android Keystore (`flutter_secure_storage`).
-- **Indian Food Catalogue & Meal Logging:** Category-first search across 9 categories, 120 curated Indian dishes, and 280+ regional aliases (including Tamil and Hindi transliterations), plus custom food submission and immutable `food_name_snapshot` history preservation.
+- **Indian Food Catalogue & Meal Logging:** Category-first search across 9 categories, 120 curated Indian dishes, and 280+ regional aliases (including Tamil and Hindi transliterations), typo-tolerant fuzzy fallback (e.g., `iddli` → *Idli*), local **Recent Foods** quick-pick chips (last 5 items), custom food submission, and immutable `food_name_snapshot` history preservation.
 - **Water, Stress & Symptom Journals:** Quick-add hydration logging (with illustrative 1500 ml / 2500 ml reference values), 1–5 stress entries with optional meal linking and notes, and symptom logging with severity and owner-only edit/delete.
 - **Rule-Based Insights Engine:** Explainable daily observations (`GG-001` to `GG-006`) and 7-day same-day factor co-occurrence summaries (`WK-001` to `WK-005`), plus a gentle consultation reminder when symptoms are logged on 3 or more of 7 days.
 - **Nutrient Variety (Approximate & Descriptive):** Conservative food-group tags (`protein`, `calcium`, `iron`, `fibre`, `vitamin_c`; max 3 per food) shown as calm chips in Food Search and Log Meal, plus a *Nutrient Variety This Week* summary card showing days logged (`often`, `sometimes`, `rarely`, or `not_enough_data`). No grams, calories, RDA targets, or deficiency claims. See [docs/nutrient_tag_review.md](docs/nutrient_tag_review.md).
