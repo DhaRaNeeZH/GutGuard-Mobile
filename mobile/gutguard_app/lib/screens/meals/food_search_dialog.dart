@@ -5,6 +5,7 @@ import '../../core/theme.dart';
 import '../../models/food_item.dart';
 import '../../models/meal.dart';
 import '../../providers/meal_provider.dart';
+import '../../services/recent_foods_service.dart';
 import '../../widgets/nutrient_tag_chips.dart';
 
 /// GutGuard Mobile — Food Search & Selection Sheet/Screen.
@@ -21,17 +22,27 @@ class FoodSearchScreen extends StatefulWidget {
 
 class _FoodSearchScreenState extends State<FoodSearchScreen> {
   final _searchController = TextEditingController();
+  final _recentFoodsService = RecentFoodsService();
   Timer? _debounceTimer;
   int? _selectedCategoryId;
+  List<FoodItem> _recentFoods = const [];
 
   @override
   void initState() {
     super.initState();
+    _loadRecentFoods();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final mealProvider = Provider.of<MealProvider>(context, listen: false);
       mealProvider.loadCategories();
       mealProvider.searchCatalogue('');
     });
+  }
+
+  Future<void> _loadRecentFoods() async {
+    final recent = await _recentFoodsService.loadRecentFoods();
+    if (mounted) {
+      setState(() => _recentFoods = recent);
+    }
   }
 
   @override
@@ -59,8 +70,11 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
 
   Future<void> _selectFoodItem(FoodItem food) async {
     final entry = await _showQuantityDialog(food);
-    if (entry != null && mounted) {
-      Navigator.pop(context, entry);
+    if (entry != null) {
+      await _recentFoodsService.recordFood(food);
+      if (mounted) {
+        Navigator.pop(context, entry);
+      }
     }
   }
 
@@ -348,6 +362,35 @@ class _FoodSearchScreenState extends State<FoodSearchScreen> {
                     ? ListView(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         children: [
+                          if (_recentFoods.isNotEmpty) ...[
+                            const Padding(
+                              padding: EdgeInsets.only(bottom: 8),
+                              child: Text(
+                                'Recent Foods',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: _recentFoods.map((food) {
+                                return ActionChip(
+                                  avatar: const Icon(
+                                    Icons.history,
+                                    size: 16,
+                                    color: AppColors.primary,
+                                  ),
+                                  label: Text(food.name),
+                                  onPressed: () => _selectFoodItem(food),
+                                );
+                              }).toList(),
+                            ),
+                            const SizedBox(height: 16),
+                          ],
                           const Padding(
                             padding: EdgeInsets.only(bottom: 8),
                             child: Text(
