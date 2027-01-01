@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../core/routes.dart';
 import '../../core/theme.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/theme_provider.dart';
 
 /// GutGuard Mobile — Student Profile Screen.
 ///
@@ -15,6 +16,7 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
+    final themeProvider = context.watch<ThemeProvider>();
     final user = auth.currentUser;
 
     return Scaffold(
@@ -99,6 +101,24 @@ class ProfileScreen extends StatelessWidget {
                     _buildNavTile(context, Icons.bar_chart_outlined, 'Insights & Reports', AppRoutes.insights, AppColors.primaryLight),
                   ],
                 ),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Appearance settings
+            Card(
+              child: SwitchListTile(
+                secondary: Icon(
+                  themeProvider.isDarkMode ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                title: const Text('Dark Mode', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
+                subtitle: Text(
+                  themeProvider.isDarkMode ? 'Calm dark theme enabled' : 'Light theme enabled',
+                  style: const TextStyle(fontSize: 12),
+                ),
+                value: themeProvider.isDarkMode,
+                onChanged: (value) => themeProvider.setDarkMode(value),
               ),
             ),
             const SizedBox(height: 16),

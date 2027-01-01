@@ -5,6 +5,7 @@ import 'core/routes.dart';
 import 'core/theme.dart';
 import 'providers/auth_provider.dart';
 import 'providers/meal_provider.dart';
+import 'providers/theme_provider.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/register_screen.dart';
 import 'screens/dashboard/dashboard_screen.dart';
@@ -36,38 +37,43 @@ class GutGuardApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider()..checkAuthStatus()),
         ChangeNotifierProvider(create: (_) => MealProvider()),
+        ChangeNotifierProvider(create: (_) => ThemeProvider()..loadTheme()),
       ],
-      child: MaterialApp(
-        navigatorKey: navigatorKey,
-        title: AppConstants.appName,
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
-        builder: (context, child) => _NotificationNavigationBridge(
-          child: child ?? const SizedBox.shrink(),
+      child: Consumer<ThemeProvider>(
+        builder: (context, themeProvider, _) => MaterialApp(
+          navigatorKey: navigatorKey,
+          title: AppConstants.appName,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: themeProvider.themeMode,
+          builder: (context, child) => _NotificationNavigationBridge(
+            child: child ?? const SizedBox.shrink(),
+          ),
+          home: const AuthWrapper(),
+          routes: {
+            // Auth
+            AppRoutes.login: (_) => const LoginScreen(),
+            AppRoutes.register: (_) => const RegisterScreen(),
+            // Main shell (with bottom nav)
+            AppRoutes.dashboard: (_) => const MainShell(),
+            // Meal flows (pushed over shell)
+            AppRoutes.logMeal: (ctx) => LogMealScreen(
+                  initialMealType:
+                      ModalRoute.of(ctx)?.settings.arguments as String?,
+                ),
+            AppRoutes.foodSearch: (_) => const FoodSearchScreen(),
+            AppRoutes.mealJournal: (_) => const MealJournalScreen(),
+            // Feature screens (pushed over shell)
+            AppRoutes.water: (_) => const WaterScreen(),
+            AppRoutes.stress: (_) => const StressScreen(),
+            AppRoutes.symptoms: (_) => const SymptomsScreen(),
+            AppRoutes.reminders: (_) => const RemindersScreen(),
+            AppRoutes.profile: (_) => const ProfileScreen(),
+            AppRoutes.insights: (_) => const InsightsScreen(),
+            AppRoutes.reports: (_) => const InsightsScreen(),
+          },
         ),
-        home: const AuthWrapper(),
-        routes: {
-          // Auth
-          AppRoutes.login: (_) => const LoginScreen(),
-          AppRoutes.register: (_) => const RegisterScreen(),
-          // Main shell (with bottom nav)
-          AppRoutes.dashboard: (_) => const MainShell(),
-          // Meal flows (pushed over shell)
-          AppRoutes.logMeal: (ctx) => LogMealScreen(
-                initialMealType:
-                    ModalRoute.of(ctx)?.settings.arguments as String?,
-              ),
-          AppRoutes.foodSearch: (_) => const FoodSearchScreen(),
-          AppRoutes.mealJournal: (_) => const MealJournalScreen(),
-          // Feature screens (pushed over shell)
-          AppRoutes.water: (_) => const WaterScreen(),
-          AppRoutes.stress: (_) => const StressScreen(),
-          AppRoutes.symptoms: (_) => const SymptomsScreen(),
-          AppRoutes.reminders: (_) => const RemindersScreen(),
-          AppRoutes.profile: (_) => const ProfileScreen(),
-          AppRoutes.insights: (_) => const InsightsScreen(),
-          AppRoutes.reports: (_) => const InsightsScreen(),
-        },
       ),
     );
   }
