@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import '../../core/theme.dart';
+import '../../core/weekly_summary_formatter.dart';
 import '../../services/api_client.dart';
 import '../../widgets/urgent_care_card.dart';
 
@@ -188,6 +190,20 @@ class _InsightsScreenState extends State<InsightsScreen> {
     return insights;
   }
 
+  Future<void> _copyWeeklySummary() async {
+    final data = _weeklyData;
+    if (data == null) return;
+    final text = WeeklySummaryFormatter.format(data);
+    await Clipboard.setData(ClipboardData(text: text));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Weekly summary copied to clipboard'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final insights = _isLoading ? <_InsightCard>[] : _generateInsights();
@@ -203,6 +219,12 @@ class _InsightsScreenState extends State<InsightsScreen> {
           ],
         ),
         actions: [
+          if (_weeklyData != null)
+            IconButton(
+              icon: const Icon(Icons.copy_all_outlined),
+              tooltip: 'Copy weekly summary',
+              onPressed: _copyWeeklySummary,
+            ),
           IconButton(
             icon: const Icon(Icons.refresh_outlined),
             onPressed: _loadInsightsData,
